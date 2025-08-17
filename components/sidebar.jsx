@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
   Users,
@@ -51,7 +51,17 @@ const menuItems = {
 export default function Sidebar({ role = "student" }) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
   const items = menuItems[role] || menuItems.student
+
+  const handleLogout = () => {
+    // Clear local storage or cookies
+    localStorage.removeItem("token")
+    localStorage.removeItem("user") // if you stored user data
+
+    // Redirect to login page
+    router.push("/dashboard/admin/login")
+  }
 
   return (
     <>
@@ -89,7 +99,9 @@ export default function Sidebar({ role = "student" }) {
                   key={item.href}
                   href={item.href}
                   className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
-                    isActive ? "bg-blue-100 text-blue-700" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    isActive
+                      ? "bg-blue-100 text-blue-700"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                   onClick={() => setIsOpen(false)}
                 >
@@ -104,14 +116,20 @@ export default function Sidebar({ role = "student" }) {
           <div className="p-4 border-t">
             <div className="flex items-center mb-4">
               <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                <span className="text-blue-600 font-semibold text-sm">{role.charAt(0).toUpperCase()}</span>
+                <span className="text-blue-600 font-semibold text-sm">
+                  {role.charAt(0).toUpperCase()}
+                </span>
               </div>
               <div className="ml-3">
                 <p className="text-sm font-medium text-gray-900">John Doe</p>
                 <p className="text-xs text-gray-500 capitalize">{role}</p>
               </div>
             </div>
-            <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+              onClick={handleLogout}
+            >
               <LogOut className="h-4 w-4 mr-2" />
               Logout
             </Button>
@@ -121,7 +139,10 @@ export default function Sidebar({ role = "student" }) {
 
       {/* Overlay for mobile */}
       {isOpen && (
-        <div className="fixed inset-0 z-30 bg-black bg-opacity-50 md:hidden" onClick={() => setIsOpen(false)} />
+        <div
+          className="fixed inset-0 z-30 bg-black bg-opacity-50 md:hidden"
+          onClick={() => setIsOpen(false)}
+        />
       )}
     </>
   )
